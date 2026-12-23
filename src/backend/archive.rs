@@ -5,7 +5,7 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
     collections::HashSet,
-    fs::{self, File},
+    fs::File,
     io::{self, Read, Write},
     path::Path,
     time::SystemTime,
@@ -183,8 +183,8 @@ pub(super) fn stage(path: &Path, modified: SystemTime) -> Result<Snapshot> {
     let mut builder = tempfile::Builder::new();
     #[cfg(unix)]
     {
-        use std::os::unix::fs::PermissionsExt;
-        builder.permissions(fs::Permissions::from_mode(0o700));
+        use std::{fs::Permissions, os::unix::fs::PermissionsExt};
+        builder.permissions(Permissions::from_mode(0o700));
     }
     let temp = builder.prefix("incuse-").tempdir()?;
     let spaces = match path
