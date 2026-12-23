@@ -8,3 +8,19 @@ keywords = ["mcp", "finance", "sqlite", "offline"]
 
 [profile.release]
 strip = true
+
+[dependencies]
+anyhow = "1"
+chrono = "0.4"
+num-bigint = "0.4"
+num-integer = "0.1"
+rusqlite = { version = "0.40", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+similar = "2"
+tempfile = "3"
+toml_edit = "0.24"
+uuid = { version = "1", features = ["v4", "serde"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+unicode-normalization = "0.1"

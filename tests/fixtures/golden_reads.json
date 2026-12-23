@@ -1,0 +1,548 @@
+[
+  {
+    "arguments": {},
+    "expected": [
+      {
+        "id": "7028c52a-b05c-470b-aad9-14494152cc5f",
+        "name": "Sample book"
+      }
+    ],
+    "name": "list_spaces"
+  },
+  {
+    "arguments": {},
+    "expected": {
+      "balances": {
+        "accounts": [
+          {
+            "account": "Everyday",
+            "account_currency": "PLN",
+            "archived": false,
+            "balance": {
+              "amount": "8071.55",
+              "incomplete": false
+            }
+          },
+          {
+            "account": "Cash",
+            "account_currency": "PLN",
+            "archived": false,
+            "balance": {
+              "amount": "192.5",
+              "incomplete": false
+            }
+          },
+          {
+            "account": "Savings",
+            "account_currency": "EUR",
+            "archived": false,
+            "balance": {
+              "amount": "8032.26",
+              "incomplete": false
+            }
+          },
+          {
+            "account": "Travel",
+            "account_currency": "USD",
+            "archived": false,
+            "balance": {
+              "amount": "315",
+              "incomplete": false
+            }
+          }
+        ],
+        "currency": "PLN",
+        "truncated": false
+      },
+      "id": "7028c52a-b05c-470b-aad9-14494152cc5f",
+      "name": "Sample book",
+      "writable": false
+    },
+    "name": "space_overview"
+  },
+  {
+    "arguments": {
+      "before": "2026-12-01T00:00:00Z"
+    },
+    "expected": {
+      "accounts": [
+        {
+          "account": "Everyday",
+          "account_currency": "PLN",
+          "archived": false,
+          "balance": {
+            "amount": "8071.55",
+            "incomplete": false
+          }
+        },
+        {
+          "account": "Cash",
+          "account_currency": "PLN",
+          "archived": false,
+          "balance": {
+            "amount": "192.5",
+            "incomplete": false
+          }
+        },
+        {
+          "account": "Savings",
+          "account_currency": "EUR",
+          "archived": false,
+          "balance": {
+            "amount": "8032.26",
+            "incomplete": false
+          }
+        },
+        {
+          "account": "Travel",
+          "account_currency": "USD",
+          "archived": false,
+          "balance": {
+            "amount": "315",
+            "incomplete": false
+          }
+        }
+      ],
+      "currency": "PLN",
+      "truncated": false
+    },
+    "name": "account_balances"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "earned": {
+        "amount": "30060.22",
+        "incomplete": false
+      },
+      "net": {
+        "amount": "16439.27",
+        "incomplete": false
+      },
+      "spent": {
+        "amount": "13620.95",
+        "incomplete": false
+      }
+    },
+    "name": "period_totals"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "limit": 12,
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "categories": [
+        {
+          "category": "Home",
+          "spent": {
+            "amount": "8700",
+            "incomplete": false
+          }
+        },
+        {
+          "category": "Groceries",
+          "spent": {
+            "amount": "2266.95",
+            "incomplete": false
+          }
+        },
+        {
+          "category": "Travel",
+          "spent": {
+            "amount": "1648",
+            "incomplete": false
+          }
+        },
+        {
+          "category": "Eating out",
+          "spent": {
+            "amount": "499",
+            "incomplete": false
+          }
+        },
+        {
+          "category": "Transport",
+          "spent": {
+            "amount": "330",
+            "incomplete": false
+          }
+        },
+        {
+          "category": "Bills",
+          "spent": {
+            "amount": "177",
+            "incomplete": false
+          }
+        }
+      ],
+      "currency": "PLN",
+      "total": {
+        "amount": "13620.95",
+        "incomplete": false
+      },
+      "truncated": false
+    },
+    "name": "spending_by_category"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "query": "coffee",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "entries": [
+        {
+          "account": "Everyday",
+          "category": "Coffee",
+          "day": "2026-11-14",
+          "entry_reference": "entry_ec91f0d0-9c29-431f-8d36-423fcac49cd6",
+          "kind": "expense",
+          "reporting_amount": {
+            "amount": "-16",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": "Coffee",
+          "day": "2026-10-14",
+          "entry_reference": "entry_d733279c-9f75-414e-a7f2-78d5e5caef71",
+          "kind": "expense",
+          "reporting_amount": {
+            "amount": "-16",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Travel",
+          "category": "Coffee",
+          "day": "2026-10-11",
+          "entry_reference": "entry_24a10d73-90e7-43c8-9df2-2e42316aa1c9",
+          "kind": "expense",
+          "reporting_amount": {
+            "amount": "-37",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": "Coffee",
+          "day": "2026-09-14",
+          "entry_reference": "entry_d8272a4b-2348-40bd-8b0f-7d946635a4ec",
+          "kind": "expense",
+          "reporting_amount": {
+            "amount": "-16",
+            "incomplete": false
+          },
+          "status": "booked"
+        }
+      ],
+      "has_more": false
+    },
+    "name": "history_search"
+  },
+  {
+    "arguments": {},
+    "expected": {
+      "currency": "PLN",
+      "has_loans": true,
+      "incomplete": false,
+      "net": {
+        "amount": "-172.04",
+        "incomplete": false
+      },
+      "owed_to_you": "0",
+      "you_owe": "172.04"
+    },
+    "name": "loan_balances"
+  },
+  {
+    "arguments": {
+      "before": [
+        "2026-12-01T00:00:00Z",
+        "2026-09-01T00:00:00Z",
+        "2026-10-01T00:00:00Z",
+        "2026-11-01T00:00:00Z"
+      ]
+    },
+    "expected": {
+      "currency": "PLN",
+      "points": [
+        {
+          "assets": {
+            "amount": "16611.31",
+            "incomplete": false
+          },
+          "before": "2026-12-01T00:00:00Z"
+        },
+        {
+          "assets": {
+            "amount": "0",
+            "incomplete": false
+          },
+          "before": "2026-09-01T00:00:00Z"
+        },
+        {
+          "assets": {
+            "amount": "6917.05",
+            "incomplete": false
+          },
+          "before": "2026-10-01T00:00:00Z"
+        },
+        {
+          "assets": {
+            "amount": "10229.11",
+            "incomplete": false
+          },
+          "before": "2026-11-01T00:00:00Z"
+        }
+      ]
+    },
+    "name": "net_worth_series"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "query": "taxi",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "entries": [
+        {
+          "account": "Travel",
+          "category": "Travel",
+          "day": "2026-11-12",
+          "entry_reference": "entry_3cc2cb7c-e871-42cf-9117-d528df42959c",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "154.4",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Travel",
+          "category": "Travel",
+          "day": "2026-10-10",
+          "entry_reference": "entry_ee21deeb-5672-41fd-bfd2-9a7c98c5a897",
+          "kind": "expense",
+          "reporting_amount": {
+            "amount": "-154.4",
+            "incomplete": false
+          },
+          "status": "booked"
+        }
+      ],
+      "has_more": false
+    },
+    "name": "history_search"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "query": "savings",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "entries": [
+        {
+          "account": "Savings",
+          "category": "Freelance",
+          "day": "2026-11-19",
+          "entry_reference": "entry_aa20aeab-2c8a-4f2b-b413-17a535e4342c",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "2064.52",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Savings",
+          "category": null,
+          "day": "2026-11-15",
+          "kind": "transfer",
+          "reporting_amount": null,
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": null,
+          "day": "2026-11-05",
+          "kind": "transfer",
+          "reporting_amount": null,
+          "status": "booked"
+        },
+        {
+          "account": null,
+          "category": null,
+          "day": "2026-10-15",
+          "kind": "loan",
+          "reporting_amount": null,
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": null,
+          "day": "2026-10-05",
+          "kind": "transfer",
+          "reporting_amount": null,
+          "status": "booked"
+        },
+        {
+          "account": "Savings",
+          "category": "Freelance",
+          "day": "2026-09-18",
+          "entry_reference": "entry_bf420edd-405c-40ad-a731-30dc4ae4757a",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "2795.7",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": null,
+          "day": "2026-09-05",
+          "kind": "transfer",
+          "reporting_amount": null,
+          "status": "booked"
+        }
+      ],
+      "has_more": false
+    },
+    "name": "history_search"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "query": "deposit",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "entries": [
+        {
+          "account": null,
+          "category": null,
+          "day": "2026-10-15",
+          "kind": "loan",
+          "reporting_amount": null,
+          "status": "booked"
+        }
+      ],
+      "has_more": false
+    },
+    "name": "history_search"
+  },
+  {
+    "arguments": {
+      "from": "2026-09-01",
+      "query": "work",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "entries": [
+        {
+          "account": "Savings",
+          "category": "Freelance",
+          "day": "2026-11-19",
+          "entry_reference": "entry_aa20aeab-2c8a-4f2b-b413-17a535e4342c",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "2064.52",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": "Salary",
+          "day": "2026-11-01",
+          "entry_reference": "entry_5160334a-93e9-47c7-8854-99634081c3db",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "8400",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": "Salary",
+          "day": "2026-10-01",
+          "entry_reference": "entry_ecaa80b8-ae8d-4810-bffd-52b0ee6cb20c",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "8400",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Savings",
+          "category": "Freelance",
+          "day": "2026-09-18",
+          "entry_reference": "entry_bf420edd-405c-40ad-a731-30dc4ae4757a",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "2795.7",
+            "incomplete": false
+          },
+          "status": "booked"
+        },
+        {
+          "account": "Everyday",
+          "category": "Salary",
+          "day": "2026-09-01",
+          "entry_reference": "entry_928a512c-3075-4f91-8d22-c6925342c2dd",
+          "kind": "income",
+          "reporting_amount": {
+            "amount": "8400",
+            "incomplete": false
+          },
+          "status": "booked"
+        }
+      ],
+      "has_more": false
+    },
+    "name": "history_search"
+  },
+  {
+    "arguments": {
+      "from": "2026-11-01",
+      "through": "2026-11-30"
+    },
+    "expected": {
+      "currency": "PLN",
+      "earned": {
+        "amount": "10464.52",
+        "incomplete": false
+      },
+      "net": {
+        "amount": "6640.27",
+        "incomplete": false
+      },
+      "spent": {
+        "amount": "3824.25",
+        "incomplete": false
+      }
+    },
+    "name": "period_totals"
+  }
+]
