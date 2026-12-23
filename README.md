@@ -24,6 +24,9 @@ transactions only. No account, credentials or application installation is requir
 
 ## Connect a desktop client
 
+[Download the latest release](https://github.com/42nd-floor/incuse-local-mcp/releases/latest)
+for macOS or Linux (arm64 or x86_64) or Windows (x86_64).
+
 **Desktop extension** — Choose the `.mcpb` matching your operating system
 and CPU. Open it in a client that accepts native desktop extensions, such as
 Claude Desktop, and confirm Install after checking the publisher and access.
@@ -182,7 +185,7 @@ The [bundle manifest](https://github.com/anthropics/mcpb/blob/main/MANIFEST.md)
 uses version 0.3. The tag workflow targets macOS and Linux on arm64 and
 x86_64, plus Windows x86_64. It produces CLI archives, extensions,
 SHA256SUMS and GitHub build provenance. Verify downloaded artifacts with
-`gh attestation verify FILE --repo OWNER/REPOSITORY` using the publishing repository.
+`gh attestation verify FILE --repo 42nd-floor/incuse-local-mcp`.
 
 `cargo test --test parity_with_pfmcore` compares the checked-in synthetic
 Swift responses at a fixed clock, matching random session references by
