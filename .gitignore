@@ -1,0 +1,10 @@
+/target/
+/dist/
+.env
+.DS_Store
+*.log
+*.sqlite*
+*.zip
+!tests/fixtures/PFM-sample-backup.zip
+.worktrees/
+__pycache__/

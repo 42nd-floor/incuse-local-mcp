@@ -1,0 +1,10 @@
+[package]
+name = "incuse-local-mcp"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Local stdio MCP server for Incuse financial backups and proposals"
+keywords = ["mcp", "finance", "sqlite", "offline"]
+
+[profile.release]
+strip = true
