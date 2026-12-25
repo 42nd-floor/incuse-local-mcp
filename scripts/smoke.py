@@ -99,7 +99,7 @@ def exercise(binary, root, env):
         process.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
         assert rpc("ping") == {}
         tools = rpc("tools/list")["tools"]
-        assert len(tools) == 11
+        assert len(tools) == 12
         for tool in tools:
             read = not tool["name"].startswith("propose")
             assert tool["annotations"] == dict(readOnlyHint=read, idempotentHint=read,
@@ -116,6 +116,10 @@ def exercise(binary, root, env):
                               "patch": {"note": "Café", "amount": "18.50"}}, True)
         call("propose_bulk_edit", {"entryIds": [ids[1], ids[3]], "patch": {"account": 2}})
         envelopes(root / "Proposals", book)
+        sync, = call("list_sync_sources", {})["sources"]
+        assert sync["active"] and sync["pendingProposals"] == 3, sync
+        doctor = subprocess.check_output([binary, "doctor", "--backup-dir", root], env=env)
+        assert b"0 network crates" in doctor and b"Sample book" in doctor
         assert hashlib.sha256(source.read_bytes()).digest() == digest
         assert b"Pending: 3" in subprocess.check_output([binary, "status", "--dir", root], env=env)
 
@@ -143,7 +147,7 @@ def exercise(binary, root, env):
         assert not process.stdout.read()
     auto = subprocess.check_output([binary, "--file", source], env=env,
         input=b'{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n')
-    assert len(json.loads(auto)["result"]["tools"]) == 8
+    assert len(json.loads(auto)["result"]["tools"]) == 9
     print("PASS: mixed framing, 8 reads, 3 v1 envelopes, unchanged ZIP, reload, EOF")
 
 

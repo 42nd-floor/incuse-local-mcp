@@ -1,5 +1,8 @@
 use anyhow::{Context, Result, bail, ensure};
-use incuse_local_mcp::NAME;
+use incuse_local_mcp::{
+    NAME,
+    backend::config::{backup_dir, config_path, with_backup_dir},
+};
 use serde_json::{Value, json};
 use similar::TextDiff;
 use std::{
@@ -129,12 +132,49 @@ fn read(path: &Path) -> Result<String> {
         Err(e) => Err(e.into()),
     }
 }
+fn replace(path: &Path, old: &str, new: &str) -> Result<()> {
+    let parent = path.parent().unwrap();
+    fs::create_dir_all(parent)?;
+    let mut temp = tempfile::NamedTempFile::new_in(parent)?;
+    if let Ok(meta) = path.metadata() {
+        temp.as_file().set_permissions(meta.permissions())?;
+    }
+    temp.write_all(new.as_bytes())?;
+    temp.as_file().sync_all()?;
+    ensure!(old == read(path)?, "config changed, retry");
+    temp.persist(path)?;
+    println!("Updated {}", path.display());
+    Ok(())
+}
+/// Remembers an existing folder for every client, or shows the current choice.
+pub fn configure(home: &Path, dir: Option<PathBuf>) -> Result<()> {
+    let path = config_path(home, env::consts::OS);
+    if let Some(dir) = dir {
+        let old = read(&path)?;
+        let new = with_backup_dir(&old, &existing(dir)?)
+            .with_context(|| format!("could not parse {}", path.display()))?;
+        if old != new {
+            replace(&path, &old, &new)?;
+        }
+    }
+    match backup_dir(&path)? {
+        Some(dir) => println!("Backup folder: {}", dir.display()),
+        None => println!("Backup folder: automatic"),
+    }
+    println!("Run {NAME} doctor to check it.");
+    Ok(())
+}
+fn existing(dir: PathBuf) -> Result<PathBuf> {
+    ensure!(dir.is_dir(), "no such folder {}", dir.display());
+    Ok(std::path::absolute(dir)?)
+}
 pub struct Plan<'a> {
     pub home: PathBuf,
     pub root: PathBuf,
     pub agent: &'a str,
     pub os: &'a str,
     pub binary: Option<PathBuf>,
+    pub backup_dir: Option<PathBuf>,
     pub apply: bool,
     pub remove: bool,
 }
@@ -157,7 +197,7 @@ impl Plan<'_> {
         } else {
             bin
         };
-        let mut changes = vec![];
+        let mut targets = vec![];
         for agent in CLIENTS {
             if self.agent != "all" && agent != self.agent {
                 continue;
@@ -166,6 +206,24 @@ impl Plan<'_> {
             let old = read(&path)?;
             let new = change(agent, &old, &bin, self.remove)
                 .with_context(|| format!("could not parse {}", path.display()))?;
+            targets.push((path, old, new));
+        }
+        // One shared setting instead of a flag per client: `configure` can change it later,
+        // a reinstall keeps it and the desktop extension reads it too.
+        if let Some(dir) = self.backup_dir {
+            let dir = if self.os == env::consts::OS {
+                existing(dir)?
+            } else {
+                dir
+            };
+            let path = config_path(&self.home, self.os);
+            let old = read(&path)?;
+            let new = with_backup_dir(&old, &dir)
+                .with_context(|| format!("could not parse {}", path.display()))?;
+            targets.push((path, old, new));
+        }
+        let mut changes = vec![];
+        for (path, old, new) in targets {
             if old != new {
                 if !self.apply {
                     let label = path.display().to_string();
@@ -205,17 +263,7 @@ impl Plan<'_> {
         }
         if self.apply {
             for (path, old, new) in changes {
-                let parent = path.parent().unwrap();
-                fs::create_dir_all(parent)?;
-                let mut temp = tempfile::NamedTempFile::new_in(parent)?;
-                if let Ok(meta) = path.metadata() {
-                    temp.as_file().set_permissions(meta.permissions())?;
-                }
-                temp.write_all(new.as_bytes())?;
-                temp.as_file().sync_all()?;
-                ensure!(old == read(&path)?, "config changed, retry");
-                temp.persist(&path)?;
-                println!("Updated {}", path.display());
+                replace(&path, &old, &new)?;
             }
         }
         Ok(())

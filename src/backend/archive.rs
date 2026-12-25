@@ -1,5 +1,6 @@
 use super::{Snapshot, Space};
 use anyhow::{Context, Result, ensure};
+use chrono::{DateTime, Utc};
 use rusqlite::{Connection, OpenFlags};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -19,6 +20,8 @@ struct Manifest {
     app: String,
     format: String,
     version: u32,
+    #[serde(rename = "createdAt")]
+    created_at: Option<String>,
     books: Vec<Book>,
     preferences: Option<Descriptor>,
 }
@@ -121,7 +124,32 @@ fn open(path: &Path, id: String) -> Result<Space> {
         references: Default::default(),
     })
 }
-fn books(file: File, root: &Path) -> Result<Vec<Space>> {
+fn manifest(zip: &mut ZipArchive<File>) -> Result<Manifest> {
+    let mut bytes = Vec::new();
+    extract(zip, "manifest.json", &mut bytes, MAX_JSON)?;
+    let manifest: Manifest = serde_json::from_slice(&bytes)?;
+    ensure!(
+        manifest.app == "PFM"
+            && manifest.format == "pfmd"
+            && manifest.version == 1
+            && !manifest.books.is_empty(),
+        "expected PFM pfmd v1"
+    );
+    Ok(manifest)
+}
+fn created(manifest: &Manifest) -> Option<DateTime<Utc>> {
+    let text = manifest.created_at.as_deref()?;
+    Some(DateTime::parse_from_rfc3339(text).ok()?.into())
+}
+/// Creation time and Space names a backup claims. Only `stage` verifies the books themselves.
+pub(super) fn peek(path: &Path, modified: SystemTime) -> Result<(DateTime<Utc>, Vec<String>)> {
+    let manifest = manifest(&mut ZipArchive::new(File::open(path)?)?)?;
+    Ok((
+        created(&manifest).unwrap_or_else(|| modified.into()),
+        manifest.books.into_iter().map(|b| b.name).collect(),
+    ))
+}
+fn books(file: File, root: &Path) -> Result<(Option<DateTime<Utc>>, Vec<Space>)> {
     let mut zip = ZipArchive::new(file)?;
     ensure!(!zip.has_overlapping_entries()?, "overlapping ZIP members");
     let mut total = 0u128;
@@ -142,22 +170,14 @@ fn books(file: File, root: &Path) -> Result<Vec<Space>> {
             "unsafe ZIP member or compression ratio"
         );
     }
-    let mut bytes = Vec::new();
-    extract(&mut zip, "manifest.json", &mut bytes, MAX_JSON)?;
-    let manifest: Manifest = serde_json::from_slice(&bytes)?;
-    ensure!(
-        manifest.app == "PFM"
-            && manifest.format == "pfmd"
-            && manifest.version == 1
-            && !manifest.books.is_empty(),
-        "expected PFM pfmd v1"
-    );
+    let manifest = manifest(&mut zip)?;
+    let created = created(&manifest);
     ensure!(
         zip.len() == 1 + manifest.books.len() + usize::from(manifest.preferences.is_some()),
         "unexpected ZIP contents"
     );
     if let Some(desc) = manifest.preferences {
-        bytes.clear();
+        let mut bytes = Vec::new();
         extract(&mut zip, "preferences.json", &mut bytes, MAX_JSON)?;
         check(bytes.as_slice(), &desc)?;
         ensure!(
@@ -177,7 +197,7 @@ fn books(file: File, root: &Path) -> Result<Vec<Space>> {
         ensure!(space.name == book.name, "manifest name mismatch");
         spaces.push(space);
     }
-    Ok(spaces)
+    Ok((created, spaces))
 }
 pub(super) fn stage(path: &Path, modified: SystemTime) -> Result<Snapshot> {
     let mut builder = tempfile::Builder::new();
@@ -187,7 +207,7 @@ pub(super) fn stage(path: &Path, modified: SystemTime) -> Result<Snapshot> {
         builder.permissions(Permissions::from_mode(0o700));
     }
     let temp = builder.prefix("incuse-").tempdir()?;
-    let spaces = match path
+    let (created, spaces) = match path
         .extension()
         .and_then(|s| s.to_str())
         .context("missing extension")?
@@ -212,13 +232,14 @@ pub(super) fn stage(path: &Path, modified: SystemTime) -> Result<Snapshot> {
                 .and_then(|s| s.strip_prefix("book_"))
                 .and_then(|s| Uuid::parse_str(s).ok())
                 .map_or_else(|| "file".into(), |u| u.to_string());
-            vec![open(&dest, id)?]
+            (None, vec![open(&dest, id)?])
         }
         _ => anyhow::bail!("expected .zip or .sqlite"),
     };
     Ok(Snapshot {
         path: path.into(),
         modified,
+        created: created.unwrap_or_else(|| modified.into()),
         spaces,
         _staging: temp,
     })

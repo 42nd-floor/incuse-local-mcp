@@ -31,7 +31,7 @@ for macOS or Linux (arm64 or x86_64) or Windows (x86_64).
 and CPU. Open it in a client that accepts native desktop extensions, such as
 Claude Desktop, and confirm Install after checking the publisher and access.
 Cancel to leave your setup unchanged. Make the backup available offline in
-your synced folder, then ask “Which Spaces can you see?” Remove the extension
+your [synced folder](#choose-the-backup-folder), then ask “Which Spaces can you see?” Remove the extension
 from the client to disconnect it. Client policy and OS signing requirements
 can block unsigned packages.
 
@@ -73,27 +73,66 @@ The runtime checks `INCUSE_LOCAL_MCP_HOME`, then the parent of the running
 For isolated previews, use `--home DIR --os macos|windows|linux`. Specify the
 target's `--binary` path when simulating another operating system.
 
-## Select a source
+## Choose the backup folder
+
+The phone app saves backups to a folder and your computer's sync client
+brings them here. Proposals return through `Proposals/` in the same folder.
+The server itself only reads and writes local files.
+
+| Phone | Folder on this computer |
+| --- | --- |
+| iPhone | iCloud Drive, found on macOS and Windows (including WSL) |
+| Android | The folder linked in Incuse settings, synced by Google Drive, Syncthing, Nextcloud, Dropbox or OneDrive |
+
+On Android the folder must sync both ways. If the system folder picker does not
+offer your cloud app, use a folder sync app on the phone.
+Name the synced folder `Incuse` and it is usually found without setup. Check:
 
 ```sh
-incuse-local-mcp status --dir "/path/to/Incuse"
-incuse-local-mcp mcp --dir "/path/to/Incuse" --space Personal
-incuse-local-mcp mcp --file "/path/to/backup.zip"
+incuse-local-mcp doctor
 ```
 
-- `--file` takes precedence over environment discovery. Use an immutable ZIP
-  or a standalone SQLite export without a WAL or rollback journal. A plain
-  SQLite filename uses the ID `file`. Proposals require `--proposals-dir DIR`
-  and a real book UUID, from the ZIP or a `book_<uuid>.sqlite` filename.
-- `--dir` selects a sync root for `mcp` and `status`. Alternatively set
-  `INCUSE_SYNC_DIR` in the host environment. With neither, the server searches
-  Incuse iCloud Drive locations on macOS, Windows and WSL and Google Drive
-  Desktop's My Drive/Incuse on macOS and Windows. On other Linux setups,
-  point it at a locally mounted folder.
-- Each call checks ZIPs at the root and in `Backups/`, newest modification
-  time first. A partial or invalid sync can fall back to an older verified
-  archive. Check `status` for the actual file, time and pending proposal count.
-  Use an explicit root to pin the provider if you have several.
+It lists each folder, the one in use, its latest backup, Space names and
+pending proposals. It prints no amounts. In a client, ask “Which sync folder
+are you using?” If your folder is missing or the wrong one is active, choose it:
+
+```sh
+incuse-local-mcp configure --backup-dir "/path/to/Incuse"
+```
+
+Pick the folder that contains the backups or their `Backups` subfolder, not
+`Backups` itself. Every client on this computer uses the choice, including the
+desktop extension. To return to automatic search, remove `backupDir` from
+`~/.config/incuse/mcp.json` (`%APPDATA%\Incuse\mcp.json` on Windows).
+
+### Order of precedence
+
+1. `--backup-dir DIR` on `mcp`, `status` or `doctor` (`--dir` still works)
+2. `INCUSE_BACKUP_DIR`, then the earlier `INCUSE_SYNC_DIR`
+3. The folder saved by `configure` or `install --backup-dir DIR --yes`
+4. Automatic search
+
+If a folder chosen in steps 1–3 is unavailable, the server reports an error. It does
+not switch to another folder, because that could send proposals to another phone.
+
+Automatic search covers these places. HOME is your home directory.
+
+| Provider | Searched for `Incuse` |
+| --- | --- |
+| iCloud Drive | The app's container and `iCloudDrive` |
+| Google Drive | `HOME/Library/CloudStorage/GoogleDrive-*`, `HOME/Google Drive`, `HOME/GoogleDrive`, local drive letters on Windows. My Drive is recognized in ten languages |
+| Dropbox, OneDrive, Nextcloud | `HOME/NAME*` and `HOME/Library/CloudStorage/NAME*` |
+| Other sync tools | `HOME/Incuse`, `HOME/Sync`, `HOME/Syncthing` and `$XDG_DATA_HOME/incuse/backups` on Linux |
+
+- With several folders, the one whose latest backup has the newest `createdAt` is
+  used. On a tie the order of the table decides. Choose a folder explicitly if
+  two phones keep different books.
+- Within a folder, ZIPs at the root and in `Backups/` are tried by file time,
+  newest first. A partial or invalid sync falls back to an older verified archive.
+- `--file` reads one immutable ZIP or a standalone SQLite export without a WAL
+  or rollback journal. A plain SQLite filename uses the ID `file`. Proposals
+  then require `--proposals-dir DIR` and a real book UUID, from the ZIP or a
+  `book_<uuid>.sqlite` filename.
 - The first Space is the default. Override with `--space` or the per-call
   `space` name or UUID. The server requires an unambiguous selection.
 
@@ -107,6 +146,7 @@ up to 1 MiB, with protocol versions 2025-03-26 and 2024-11-05.
 | Tool | Arguments and result |
 | --- | --- |
 | `list_spaces` | All names and UUIDs |
+| `list_sync_sources` | Sync folders, the active one, latest backups and pending proposals. Account addresses are shortened |
 | `space_overview` | Selected Space and balances. Direct writes are always disabled |
 | `account_balances` | Optional exclusive `before` timestamp and `limit` |
 | `period_totals` | Inclusive `from` and `through` ledger dates in YYYY-MM-DD |
@@ -160,7 +200,8 @@ Examples of tool arguments for the synthetic Space follow.
 The server implements local files and stdio only. Cloud sync runs in a
 separate process managed by the OS or provider. Accessing a placeholder can
 trigger a download by that provider. Keep backups local to avoid this.
-The dependency gate checks a denylist across the normal graph and Cargo.lock.
+The dependency gate checks a [denylist](scripts/network-denylist.txt) across the
+normal graph and Cargo.lock. `cargo test` and `doctor` repeat the lockfile check.
 A crate scan alone cannot prove absence of all network behavior. For enforced
 isolation, run under a network-denying policy.
 

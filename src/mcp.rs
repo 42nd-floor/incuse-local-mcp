@@ -1,6 +1,11 @@
-use crate::{NAME, VERSION, backend::SyncBackend, ledger::Ledger, proposal};
+use crate::{
+    NAME, VERSION,
+    backend::{SyncBackend, SyncReport},
+    ledger::Ledger,
+    proposal,
+};
 use anyhow::{Context, Result, ensure};
-use chrono::{DateTime, Local};
+use chrono::{DateTime, Local, SecondsFormat};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Read, Write};
 
@@ -13,7 +18,7 @@ fn catalog(writable: bool) -> Value {
         }
         let mut props = json!({});
         let mut required = vec![];
-        if name != "list_spaces" {
+        if !matches!(name, "list_spaces" | "list_sync_sources") {
             props["space"] = json!({"type":"string"});
         }
         for field in fields.split_whitespace() {
@@ -52,6 +57,11 @@ fn catalog(writable: bool) -> Value {
  "annotations":{"readOnlyHint":read,"destructiveHint":false,"idempotentHint":read,"openWorldHint":false}}));
     };
     add("list_spaces", "Space names and IDs", "");
+    add(
+        "list_sync_sources",
+        "Sync folders, active one, backup times",
+        "",
+    );
     add("space_overview", "Space and balances", "");
     add(
         "account_balances",
@@ -93,6 +103,28 @@ fn catalog(writable: bool) -> Value {
     json!({"tools":tools})
 }
 
+fn sync_sources(report: &SyncReport) -> Value {
+    let sources: Vec<_> = report
+        .sources
+        .iter()
+        .map(|s| {
+            json!({
+                "provider": s.provider,
+                "folder": s.label,
+                "active": s.active,
+                "latestBackup": s.latest.as_ref().map(|b| json!({
+                    "file": b.file,
+                    "createdAt": b.created.to_rfc3339_opts(SecondsFormat::Secs, true),
+                    "spaces": b.spaces
+                })),
+                "unreadableNewerFiles": s.skipped,
+                "pendingProposals": s.pending
+            })
+        })
+        .collect();
+    json!({"setting":report.setting,"sources":sources,"problem":report.problem})
+}
+
 pub struct Server<'a> {
     pub backend: &'a dyn SyncBackend,
     pub space: Option<String>,
@@ -116,6 +148,10 @@ impl Server<'_> {
                 _ => false,
             };
             ensure!(valid, "unexpected or invalid parameter {k}");
+        }
+        // Answers without a usable backup too, because that is when people ask.
+        if name == "list_sync_sources" {
+            return Ok(sync_sources(&self.backend.sources()));
         }
         let source = self.backend.latest_source()?;
         if name == "list_spaces" {
@@ -245,12 +281,12 @@ mod tests {
     use crate::backend::FilesystemBackend;
     #[test]
     fn catalog_budget() {
-        for (enabled, count) in [(false, 8), (true, 11)] {
+        for (enabled, count) in [(false, 9), (true, 12)] {
             let c = catalog(enabled);
             assert_eq!(c["tools"].as_array().unwrap().len(), count);
             let n = c.to_string().len();
             println!("{count} tools: {n} bytes");
-            assert!(n <= 4000);
+            assert!(n <= 4200);
         }
     }
     #[test]
