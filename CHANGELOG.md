@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## 0.2.0 - 2026-12-25
 
 - Find backups in Google Drive, Dropbox, OneDrive, Nextcloud and Syncthing folders
   as well as iCloud Drive, for Incuse on Android and iPhone.
