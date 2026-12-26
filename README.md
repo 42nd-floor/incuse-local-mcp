@@ -235,3 +235,5 @@ in an empty fixture directory, use `python3 scripts/capture_golden.py PATH_TO_DE
 Review clock-dependent results when refreshing the fixture.
 
 [MIT license](LICENSE) · [Business rules](BUSINESS.md) · [Changes](CHANGELOG.md)
+
+Made by [Aleksey Strelkov](https://alekseystrelkov.com) at [42nd Floor](https://42nd-floor.com).
